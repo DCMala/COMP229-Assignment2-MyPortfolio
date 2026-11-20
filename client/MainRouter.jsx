@@ -1,4 +1,4 @@
-import React from "react";
+import AuthForm from "./src/AuthForm";
 import { Route, Routes } from "react-router-dom";
 import Home from "./components/Home";
 import Layout from "./components/Layout";
@@ -21,6 +21,9 @@ const MainRouter = () => {
         <Route path="/education" element={<Education />} />
         <Route path="/services" element={<Services />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/signup" element={<AuthForm key="signup" signup />} />
+        <Route path="/signin" element={<AuthForm key="signin" />} />
+        <Route path="*" element={<main><h2>Page not found</h2></main>} />
       </Routes>
     </div>
   );

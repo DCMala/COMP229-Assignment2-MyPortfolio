@@ -1,54 +1,95 @@
-
 import { Router } from "express";
-
-import * as contacts from "../controllers/contact.controller.js";
-import * as projects from "../controllers/project.controller.js";
-import * as qualifications from "../controllers/qualification.controller.js";
+import mongoose from "mongoose";
+import Contact from "../models/contact.model.js";
+import Project from "../models/project.model.js";
+import Qualification from "../models/qualification.model.js";
 import * as users from "../controllers/user.controller.js";
-
-import {
-  register,
-  login,
-  logout
-} from "../controllers/auth.controller.js";
-
-import { requireAuth } from "../middleware/auth.middleware.js";
+import { login, logout, register } from "../controllers/auth.controller.js";
+import { requireAccountAccess, requireAdmin, requireAuth } from "../middleware/auth.middleware.js";
+import { publicUser } from "../validation.js";
 
 const router = Router();
+export const authRouter = Router();
+const ownerFields = ["firstname", "lastname", "email"];
+const portfolioFields = [...ownerFields, "title", "completion", "description"];
 
-// CONTACTS
-router.get("/contacts", contacts.getContacts);
-router.get("/contacts/:id", contacts.getContactById);
-router.post("/contacts", contacts.createContact);
-router.put("/contacts/:id", contacts.updateContact);
-router.delete("/contacts/:id", contacts.deleteContact);
-router.delete("/contacts", contacts.deleteAllContacts);
+function mountRecords(path, model, fields) {
+  const collection = "/" + path;
+  const item = collection + "/:id";
+  const authenticatedReads = model === Contact ? [requireAuth] : [];
+  const admin = [requireAuth, requireAdmin];
 
-// PROJECTS
-router.get("/projects", projects.getProjects);
-router.get("/projects/:id", projects.getProjectById);
-router.post("/projects", projects.createProject);
-router.put("/projects/:id", projects.updateProject);
-router.delete("/projects/:id", projects.deleteProject);
-router.delete("/projects", projects.deleteAllProjects);
+  function validateId(req, res, next) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+      return res.status(400).json({ error: "Record ID is invalid." });
+    }
+    next();
+  }
 
-// QUALIFICATIONS
-router.get("/qualifications", qualifications.getQualifications);
-router.get("/qualifications/:id", qualifications.getQualificationById);
-router.post("/qualifications", qualifications.createQualification);
-router.put("/qualifications/:id", qualifications.updateQualification);
-router.delete("/qualifications/:id", qualifications.deleteQualification);
-router.delete("/qualifications", qualifications.deleteAllQualifications);
+  function validateBody(req, res, next) {
+    const values = req.body;
+    if (!values || Object.keys(values).length === 0 ||
+        Object.entries(values).some(([key, value]) => !fields.includes(key) ||
+          (typeof value !== "string" && !(key === "completion" && value === null)))) {
+      return res.status(400).json({ error: "Provide valid values for the form fields." });
+    }
+    if (values.completion === "") values.completion = null;
+    if (typeof values.completion === "string") {
+      const date = new Date(values.completion);
+      if (!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(values.completion) ||
+          !Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== values.completion.slice(0, 10)) {
+        return res.status(400).json({ error: "Enter a valid completion date." });
+      }
+    }
+    next();
+  }
 
-// AUTHENTICATION
-router.post("/auth/register", register);
-router.post("/auth/login", login);
-router.post("/auth/logout", requireAuth, logout);
+  router.get(collection, ...authenticatedReads, async (_req, res) => {
+    res.json(await model.find().sort({ _id: 1 }));
+  });
+  router.get(item, ...authenticatedReads, validateId, async (req, res) => {
+    const record = await model.findById(req.params.id);
+    if (!record) return res.status(404).json({ error: "Record not found." });
+    res.json(record);
+  });
+  router.post(collection, ...admin, validateBody, async (req, res) => {
+    res.status(201).json(await model.create(req.body));
+  });
+  router.put(item, ...admin, validateId, validateBody, async (req, res) => {
+    const record = await model.findByIdAndUpdate(req.params.id,
+      { $set: req.body }, { returnDocument: "after", runValidators: true });
+    if (!record) return res.status(404).json({ error: "Record not found." });
+    res.json(record);
+  });
+  router.delete(item, ...admin, validateId, async (req, res) => {
+    const record = await model.findByIdAndDelete(req.params.id);
+    if (!record) return res.status(404).json({ error: "Record not found." });
+    res.json({ message: "Record deleted." });
+  });
+  router.delete(collection, ...admin, async (_req, res) => {
+    const { deletedCount } = await model.deleteMany({});
+    res.json({ deletedCount });
+  });
+}
 
-// USERS
-router.post("/users", users.createUser);
-router.get("/users", requireAuth, users.getUsers);
-router.get("/users/:id", requireAuth, users.getUserById);
+mountRecords("contacts", Contact, [...ownerFields, "phone", "message"]);
+mountRecords("projects", Project, portfolioFields);
+mountRecords("qualifications", Qualification, portfolioFields);
+
+authRouter.use((_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+authRouter.post(["/signup", "/register"], register);
+authRouter.post(["/signin", "/login"], login);
+authRouter.get("/signout", requireAuth, logout);
+authRouter.post(["/signout", "/logout"], requireAuth, logout);
+authRouter.get("/me", requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));
+router.use("/auth", authRouter);
+router.post("/users", register);
+
+router.get("/users", requireAuth, requireAdmin, users.getUsers);
+router.get("/users/:id", requireAuth, requireAccountAccess, users.getUserById);
 router.put("/users/:id", requireAuth, users.updateUser);
 router.delete("/users/:id", requireAuth, users.deleteUser);
 router.delete("/users", requireAuth, users.deleteAllUsers);

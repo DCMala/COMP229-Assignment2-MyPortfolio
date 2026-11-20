@@ -21,7 +21,7 @@ export default function Home() {
       </p>
 
       <Link to="/about">
-        <button>Learn More About Me</button>
+        Learn More About Me
       </Link>
     </main>
   );

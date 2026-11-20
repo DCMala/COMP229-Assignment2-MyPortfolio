@@ -20,15 +20,23 @@
     "nodemon": "^3.1.14"
   },
   "scripts": {
-    "dev": "concurrently 'vite' \"nodemon server.js\"",
-    "build": "vite build",
-    "lint": "eslint src --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "dev": "concurrently -k \"npm:start\" \"npm:client\"",
+    "build": "npm --prefix client run build",
+    "lint": "npm --prefix client run lint",
+    "preview": "vite preview",
+    "start": "node server.js",
+    "client": "npm --prefix client run dev",
+    "seed:admin": "node scripts/seed-admin.js",
+    "test": "node --test test/api.test.js",
+    "seed:portfolio": "node scripts/seed-portfolio.js"
   },
   "name": "mern_skeleton",
   "version": "1.0.0",
   "type": "module",
   "main": "index.js",
   "author": "Blessing",
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  }
 }

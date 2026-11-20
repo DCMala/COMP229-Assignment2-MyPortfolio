@@ -31,7 +31,7 @@ export default function About() {
         target="_blank"
         rel="noopener noreferrer"
       >
-        <button>View My Resume</button>
+        View My Resume
       </a>
     </main>
   );
