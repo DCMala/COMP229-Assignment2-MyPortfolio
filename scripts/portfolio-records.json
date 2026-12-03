@@ -1,0 +1,33 @@
+{
+  "projects": [
+    {
+      "title": "Inventory Management Application",
+      "description": "A C# Windows Forms application used to display and manage product inventory records.\nMy Role: Developed the user interface, search, category filtering, sorting, and file-based product loading.\nOutcome: Created a functional application that allows users to efficiently view and organize inventory information.",
+      "image": "/inventory-project.jpg"
+    },
+    {
+      "title": "Art Bidding System",
+      "description": "An object-oriented C# Windows Forms application for selecting artwork and placing bids.\nMy Role: Created classes for artworks, paintings, sculptures, and bidders, and developed the bidding interface.\nOutcome: Built an interactive application that demonstrates object-oriented programming and bid processing.",
+      "image": "/art-bidding-project.jpg"
+    },
+    {
+      "title": "VoiceEstate AI",
+      "description": "An AI-based real-estate system where users can scan property QR codes and interact with property information using voice or text.\nMy Role: Worked with a four-person team to define requirements, use cases, interfaces, security considerations, and UML models.\nOutcome: Produced a complete Software Requirements Specification and system design covering use-case, class, sequence, state, and component diagrams.",
+      "image": "/voiceestate-project.jpg"
+    }
+  ],
+  "qualifications": [
+    {
+      "title": "Software Engineering Technology - Artificial Intelligence",
+      "description": "Institution: Centennial College\nCredential: Advanced Diploma\nCurrent GPA: 4.297 / 4.5\nRelevant Completed Courses: Programming 1 and 2, Introduction to Database Concepts, Client-Side Web Development, Software Requirements Engineering, and UNIX/Linux Operating Systems."
+    },
+    {
+      "title": "Bachelor of Science in Mechanical Engineering",
+      "description": "Institution: Polytechnic University of Turin\nLocation: Turin, Italy\nCredential: Bachelor of Science\nCompletion Year: 2022"
+    },
+    {
+      "title": "Additional Qualifications",
+      "description": "CPR Certification\nFirst Aid Certification\nTechnical experience with programming, databases, web development, UML, software requirements, and technical troubleshooting"
+    }
+  ]
+}
