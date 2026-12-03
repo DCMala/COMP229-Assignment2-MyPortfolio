@@ -50,14 +50,18 @@ jobs:
           node scripts/audit-performance.js
       - run: node scripts/unit-report.js
       - run: npm run seed:admin && npm run seed:portfolio
+      - name: Install Cypress browser runtime
+        run: npx cypress install
       - name: Cypress browser tests and video
-        uses: cypress-io/github-action@v6
-        with:
-          install: false
-          start: npm start
-          wait-on: http://127.0.0.1:3000/healthz
-          browser: chrome
-          record: false
+        run: |
+          npm start > evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/healthz; then break; fi
+            sleep 1
+          done
+          npx cypress run --browser chrome
         env:
           CYPRESS_ADMIN_EMAIL: ${{ env.ADMIN_EMAIL }}
           CYPRESS_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
