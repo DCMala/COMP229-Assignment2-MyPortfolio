@@ -4,6 +4,10 @@ describe('MyPortfolio release', () => {
     cy.visit('/evidence/unit.html'); cy.contains('13 passed').should('be.visible');
     cy.screenshot('00-unit-test-results',{capture:'fullPage'});
   });
+  it('captures actual before and after performance results', () => {
+    cy.visit('/evidence/performance.html'); cy.contains('MyPortfolio performance comparison').should('be.visible');
+    cy.screenshot('00-performance-comparison',{capture:'fullPage'});
+  });
   it('navigates all public pages and downloads the resume', () => {
     cy.visit('/'); cy.contains('Welcome to My Portfolio').should('be.visible');
     for (const [label, heading] of [['About Me','About Me'], ['Projects','Projects'], ['Education','Education & Qualifications'], ['Services','Services'], ['Contact Me','Contact Me']]) {
