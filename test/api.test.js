@@ -5,7 +5,8 @@ import { once } from "node:events";
 import { execFileSync } from "node:child_process";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
-import app from "../server/express.js";
+import { createServer } from "node:http";
+import handler from "../api/index.js";
 import User from "../server/models/user.model.js";
 import Revocation from "../server/models/revocation.model.js";
 
@@ -19,7 +20,7 @@ let adminToken;
 let userToken;
 
 async function startHttp() {
-  server = app.listen(0, "127.0.0.1");
+  server = createServer(handler).listen(0, "127.0.0.1");
   await once(server, "listening");
 }
 
@@ -41,6 +42,8 @@ before(async () => {
   await Promise.all([User.init(), Revocation.init()]);
   const seedUri = new URL(uri);
   seedUri.pathname = "/" + dbName;
+  process.env.MONGO_URI = seedUri.toString();
+  process.env.SEED_PORTFOLIO = "false";
   execFileSync(process.execPath, ["scripts/seed-admin.js"], {
     env: { ...process.env, MONGO_URI: seedUri.toString(), ADMIN_EMAIL: adminEmail, ADMIN_PASSWORD: adminPassword }
   });
