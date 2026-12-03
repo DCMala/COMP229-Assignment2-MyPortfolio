@@ -1,4 +1,5 @@
 
+import { publicUser } from "../validation.js";
 import mongoose from "mongoose";
 import User from "../models/user.model.js";
 
@@ -7,7 +8,7 @@ import User from "../models/user.model.js";
 export const getUsers = async (req, res) => {
   try {
     const users = await User.find().sort({ created: -1 });
-    return res.status(200).json(users);
+    return res.status(200).json(users.map(publicUser));
   } catch (error) {
     return res.status(500).json({
       error: "Unable to retrieve users"
@@ -32,56 +33,10 @@ export const getUserById = async (req, res) => {
       });
     }
 
-    return res.status(200).json(user);
+    return res.status(200).json(publicUser(user));
   } catch (error) {
     return res.status(500).json({
       error: "Unable to retrieve user"
-    });
-  }
-};
-
-// CREATE USER
-// Password hashing is handled by the User model.
-export const createUser = async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-
-    if (
-      typeof name !== "string" ||
-      !name.trim() ||
-      typeof email !== "string" ||
-      !email.trim() ||
-      typeof password !== "string" ||
-      password.length < 8
-    ) {
-      return res.status(400).json({
-        error: "Valid name, email, and a password of at least 8 characters are required"
-      });
-    }
-
-    const user = await User.create({
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      password
-    });
-
-    return res.status(201).json({
-      message: "User created successfully",
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email
-      }
-    });
-  } catch (error) {
-    if (error.code === 11000) {
-      return res.status(409).json({
-        error: "Email already registered"
-      });
-    }
-
-    return res.status(400).json({
-      error: "Unable to create user"
     });
   }
 };
@@ -123,7 +78,7 @@ export const updateUser = async (req, res) => {
 
     await user.save();
 
-    return res.status(200).json(user);
+    return res.status(200).json(publicUser(user));
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({
