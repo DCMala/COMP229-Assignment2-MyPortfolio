@@ -16,19 +16,35 @@
   "devDependencies": {
     "@babel/core": "^7.29.0",
     "@babel/preset-env": "^7.29.5",
+    "@cypress/chrome-recorder": "^2.3.1",
     "babel-loader": "^10.1.1",
+    "cypress": "^15.7.0",
+    "lighthouse": "^13.7.0",
+    "mongodb-memory-server": "^11.4.0",
     "nodemon": "^3.1.14"
   },
   "scripts": {
-    "dev": "concurrently 'vite' \"nodemon server.js\"",
-    "build": "vite build",
-    "lint": "eslint src --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "dev": "concurrently -k \"npm:start\" \"npm:client\"",
+    "build": "npm --prefix client run build",
+    "lint": "npm --prefix client run lint",
+    "preview": "npm --prefix client run preview",
+    "start": "node server.js",
+    "client": "npm --prefix client run dev",
+    "seed:admin": "node scripts/seed-admin.js",
+    "test": "node --test test/api.test.js",
+    "seed:portfolio": "node scripts/seed-portfolio.js",
+    "test:unit": "npm --prefix client test",
+    "test:api": "node --test test/api.test.js",
+    "test:e2e": "cypress run --browser electron",
+    "test:mongo": "node scripts/test-mongo.js"
   },
   "name": "mern_skeleton",
   "version": "1.0.0",
   "type": "module",
   "main": "index.js",
   "author": "Blessing",
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  }
 }

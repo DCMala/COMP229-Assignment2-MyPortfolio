@@ -1,11 +1,11 @@
-import React from "react";
+import SessionProvider from "./SessionProvider";
 import { BrowserRouter as Router } from "react-router-dom";
 import MainRouter from "../MainRouter";
 
 const App = () => {
   return (
     <Router>
-      <MainRouter />
+      <SessionProvider><MainRouter /></SessionProvider>
     </Router>
   );
 };

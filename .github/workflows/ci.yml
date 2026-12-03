@@ -1,0 +1,75 @@
+name: Portfolio CI
+on:
+  push:
+    branches: [main, 'assignment4/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017/portfolio_e2e
+      TEST_MONGO_URI: mongodb://127.0.0.1:27017
+      HOST: 127.0.0.1
+      PORT: 3000
+      ADMIN_EMAIL: admin@example.test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm --prefix client ci
+      - run: mkdir -p evidence
+      - name: Generate disposable test secrets
+        run: |
+          jwt_value=$(openssl rand -hex 32)
+          admin_value=$(openssl rand -hex 20)
+          echo "::add-mask::$jwt_value"
+          echo "::add-mask::$admin_value"
+          echo "JWT_SECRET=$jwt_value" >> "$GITHUB_ENV"
+          echo "ADMIN_PASSWORD=$admin_value" >> "$GITHUB_ENV"
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: npm run test:api | tee evidence/api.log
+      - run: npm run build
+      - name: Compare original and optimized performance
+        run: |
+          unzip -q performance-baseline.zip -d baseline-dist
+          node scripts/audit-performance.js
+      - run: node scripts/unit-report.js
+      - run: npm run seed:admin && npm run seed:portfolio
+      - name: Install Cypress browser runtime
+        run: npx cypress install
+      - name: Cypress browser tests and video
+        timeout-minutes: 4
+        run: |
+          npm start > evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/healthz; then break; fi
+            sleep 1
+          done
+          npx cypress run --browser electron
+        env:
+          CYPRESS_ADMIN_EMAIL: ${{ env.ADMIN_EMAIL }}
+          CYPRESS_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
+      - name: Keep genuine evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-test-evidence
+          path: evidence/
+          retention-days: 30

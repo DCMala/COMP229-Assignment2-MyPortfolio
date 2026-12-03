@@ -1,36 +1,41 @@
-// Shared portfolio header, custom logo, and navigation menu.
-import React from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { NavLink } from "react-router-dom";
+import { useSession } from "../src/session";
 
 export default function Layout() {
+  const { user, token, signout, error } = useSession();
+  const [busy, setBusy] = useState(false);
+
+  async function logout() {
+    setBusy(true);
+    try {
+      await signout();
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <div>
-      <h1>
-  <span
-    style={{
-      display: "inline-block",
-      border: "2px solid white",
-      padding: "6px 10px",
-      marginRight: "12px",
-      borderRadius: "8px",
-    }}
-  >
-    DM
-  </span>
-  My Portfolio
-</h1>
-
-      <nav>
-        <Link to="/">Home</Link> |{" "}
-        <Link to="/about">About Me</Link> |{" "}
-        <Link to="/projects">Projects</Link> |{" "}
-        <Link to="/education">Education</Link> |{" "}
-        <Link to="/services">Services</Link> |{" "}
-        <Link to="/contact">Contact Me</Link>
+    <header className="site-header">
+      <h1><span className="monogram">DM</span> My Portfolio</h1>
+      <nav aria-label="Main navigation">
+        <NavLink to="/" end>Home</NavLink>
+        <NavLink to="/about">About Me</NavLink>
+        <NavLink to="/projects">Projects</NavLink>
+        <NavLink to="/education">Education</NavLink>
+        <NavLink to="/services">Services</NavLink>
+        <NavLink to="/contact">Contact Me</NavLink>
       </nav>
-
-      <br />
-      <hr />
-    </div>
+      <div className="account">
+        {user ? <>
+          <span>{user.name} · <strong>{user.role}</strong></span>
+          <button type="button" onClick={logout} disabled={busy}>{busy ? "Signing out…" : "Sign out"}</button>
+        </> : token ? <span role="status">Checking your session…</span> : <>
+          <NavLink to="/signin">Sign in</NavLink>
+          <NavLink to="/signup">Sign up</NavLink>
+        </>}
+        {error && <p role="alert">{error}</p>}
+      </div>
+    </header>
   );
 }

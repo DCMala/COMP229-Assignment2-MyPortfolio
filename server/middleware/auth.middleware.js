@@ -1,44 +1,47 @@
-
 import jwt from "jsonwebtoken";
-import { createHash } from "node:crypto";
+import mongoose from "mongoose";
+import User from "../models/user.model.js";
+import Revocation from "../models/revocation.model.js";
 
-// Store revoked tokens until they expire.
-export const revokedTokens = new Map();
+export async function requireAuth(req, res, next) {
+  const token = req.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
+  if (!token) return res.status(401).json({ error: "Please sign in first." });
 
-export const getTokenHash = (token) =>
-  createHash("sha256").update(token).digest("hex");
-
-// Verify JWT before allowing access to protected routes.
-export const requireAuth = (req, res, next) => {
-  const authorization = req.headers.authorization || "";
-
-  if (!authorization.startsWith("Bearer ")) {
-    return res.status(401).json({
-      error: "Authentication token required"
-    });
-  }
-
-  const token = authorization.slice(7);
-
+  let claims;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const tokenHash = getTokenHash(token);
-
-    if (revokedTokens.has(tokenHash)) {
-      return res.status(401).json({
-        error: "Token has been revoked"
-      });
-    }
-
-    req.userId = decoded.userId;
-    req.authToken = token;
-    req.authExpiresAt = decoded.exp;
-
-    next();
-  } catch {
-    return res.status(401).json({
-      error: "Invalid or expired authentication token"
+    claims = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"], issuer: "myportfolio"
     });
+    if (!mongoose.isObjectIdOrHexString(claims.sub) || typeof claims.jti !== "string") {
+      throw new Error("Missing session claims");
+    }
+  } catch {
+    return res.status(401).json({ error: "Session is invalid or expired. Please sign in again." });
   }
-};
 
+  const [user, revoked] = await Promise.all([
+    User.findById(claims.sub),
+    Revocation.exists({ _id: claims.jti })
+  ]);
+  if (!user || revoked) {
+    return res.status(401).json({ error: "Session has ended. Please sign in again." });
+  }
+  req.user = user;
+  req.userId = user.id;
+  req.sessionClaims = claims;
+  next();
+}
+
+export function requireAdmin(req, res, next) {
+  if (req.user.role !== "Admin") {
+    return res.status(403).json({ error: "Only an Admin can perform this action." });
+  }
+  next();
+}
+
+export function requireAccountAccess(req, res, next) {
+  if (req.user.role !== "Admin" && req.userId !== req.params.id) {
+    return res.status(403).json({ error: "You can only view your own account." });
+  }
+  next();
+}
