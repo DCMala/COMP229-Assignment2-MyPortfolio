@@ -1,16 +1,20 @@
 
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import { emailPattern } from "../validation.js";
 
 // Define the user database schema.
 const userSchema = new mongoose.Schema({
-  name: { type: String, required: true },
+  name: { type: String, trim: true, required: true, maxlength: 100 },
+  role: { type: String, enum: ["User", "Admin"], default: "User" },
   email: {
     type: String,
     required: true,
     unique: true,
     lowercase: true,
-    trim: true
+    trim: true,
+    maxlength: 254,
+    match: emailPattern
   },
   password: {
     type: String,
