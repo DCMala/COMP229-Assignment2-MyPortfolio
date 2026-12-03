@@ -1,3 +1,10 @@
 node_modules/
 client/node_modules/
 .env
+.env.*
+!.env.example
+__pycache__/
+demo-screenshots/
+client/dist/
+evidence/
+cypress/downloads/

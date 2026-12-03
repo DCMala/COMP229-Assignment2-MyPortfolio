@@ -1,37 +1,18 @@
-//import express from "express";
-//var express = require("express");
-//var app = express();
-
 import "dotenv/config";
 import mongoose from "mongoose";
 import app from "./server/express.js";
-import router from "./server/assets-router.js";
-import apiRoutes from "./server/routes/api.routes.js";
+import User from "./server/models/user.model.js";
+import Revocation from "./server/models/revocation.model.js";
 
-const PORT = Number(process.env.PORT || 3000);
-const MONGO_URI = process.env.MONGO_URI;
-
-// Connect to the local Portfolio database.
-async function startServer() {
-  try {
-    await mongoose.connect(MONGO_URI);
-    console.log("MongoDB connected successfully to Portfolio");
-    app.use("/api", apiRoutes);
-
-    app.use("/src", router);
-
-    app.use("/", (req, res) => {
-      res.send("Welcome to User application");
-    });
-
-    app.listen(PORT, () => {
-      console.log(`Server running at http://localhost:${PORT}/`);
-    });
-  } catch (error) {
-    console.error("MongoDB connection failed:", error.message);
-    process.exit(1);
+try {
+  const { MONGO_URI, JWT_SECRET, PORT = 3000, HOST = "0.0.0.0" } = process.env;
+  if (!MONGO_URI || !JWT_SECRET || Buffer.byteLength(JWT_SECRET) < 32) {
+    throw new Error("Configure MONGO_URI and a JWT_SECRET of at least 32 bytes.");
   }
+  await mongoose.connect(MONGO_URI);
+  await Promise.all([User.init(), Revocation.init()]);
+  app.listen(Number(PORT), HOST, () => console.log(`MongoDB connected. Portfolio at http://${HOST}:${PORT}`));
+} catch (error) {
+  console.error(`Startup failed: ${error.message}`);
+  process.exit(1);
 }
-
-startServer();
-

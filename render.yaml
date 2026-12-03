@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: dylan-myportfolio
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci --omit=dev && npm --prefix client ci --include=dev && npm run build
+    startCommand: npm run seed:portfolio && npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
