@@ -20,6 +20,11 @@ export default function Home() {
         development.
       </p>
 
+      <p>
+        This portfolio reflects my current focus on accessible web experiences,
+        reliable APIs, and practical software testing.
+      </p>
+
       <Link to="/about">
         Learn More About Me
       </Link>
