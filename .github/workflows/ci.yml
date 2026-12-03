@@ -53,6 +53,7 @@ jobs:
       - name: Install Cypress browser runtime
         run: npx cypress install
       - name: Cypress browser tests and video
+        timeout-minutes: 4
         run: |
           npm start > evidence/server.log 2>&1 &
           server_pid=$!
@@ -61,7 +62,7 @@ jobs:
             if curl --fail --silent http://127.0.0.1:3000/healthz; then break; fi
             sleep 1
           done
-          npx cypress run --browser chrome
+          npx cypress run --browser electron
         env:
           CYPRESS_ADMIN_EMAIL: ${{ env.ADMIN_EMAIL }}
           CYPRESS_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
