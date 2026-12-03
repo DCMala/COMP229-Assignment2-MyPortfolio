@@ -10,7 +10,7 @@ services:
     autoDeployTrigger: checksPass
     envVars:
       - key: NODE_VERSION
-        value: 22.14.0
+        value: 24
       - key: HOST
         value: 0.0.0.0
       - key: NODE_ENV
