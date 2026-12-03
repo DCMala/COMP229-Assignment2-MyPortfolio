@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.14.0'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -34,12 +34,20 @@ jobs:
       - run: mkdir -p evidence
       - name: Generate disposable test secrets
         run: |
-          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          echo "ADMIN_PASSWORD=$(openssl rand -hex 20)" >> "$GITHUB_ENV"
+          jwt_value=$(openssl rand -hex 32)
+          admin_value=$(openssl rand -hex 20)
+          echo "::add-mask::$jwt_value"
+          echo "::add-mask::$admin_value"
+          echo "JWT_SECRET=$jwt_value" >> "$GITHUB_ENV"
+          echo "ADMIN_PASSWORD=$admin_value" >> "$GITHUB_ENV"
       - run: npm run lint
       - run: npm run test:unit
       - run: npm run test:api | tee evidence/api.log
       - run: npm run build
+      - name: Compare original and optimized performance
+        run: |
+          unzip -q performance-baseline.zip -d baseline-dist
+          node scripts/audit-performance.js
       - run: node scripts/unit-report.js
       - run: npm run seed:admin && npm run seed:portfolio
       - name: Cypress browser tests and video
