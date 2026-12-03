@@ -3,7 +3,7 @@ const AuthForm = lazy(() => import("./src/AuthForm"));
 import { Route, Routes } from "react-router-dom";
 import Home from "./components/Home";
 import Layout from "./components/Layout";
-const About = lazy(() => import("./src/about"));
+import About from "./src/about";
 const Education = lazy(() => import("./src/education"));
 const Project = lazy(() => import("./src/project"));
 const Services = lazy(() => import("./src/services"));
