@@ -6,10 +6,12 @@ export default function About() {
       <h2>About Me</h2>
 
       <img
-        src="/profile.jpg"
+        src="/profile.webp"
         alt="Dylan Malala"
+        width="427" height="640" decoding="async"
         style={{
           width: "220px",
+          height: "auto",
           borderRadius: "12px",
           marginBottom: "20px",
         }}
@@ -31,7 +33,7 @@ export default function About() {
         target="_blank"
         rel="noopener noreferrer"
       >
-        <button>View My Resume</button>
+        View My Resume
       </a>
     </main>
   );

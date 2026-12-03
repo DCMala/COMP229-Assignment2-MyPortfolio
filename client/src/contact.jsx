@@ -1,126 +1,30 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useSession } from "./session";
+import Records from "./Records";
+import { contactFields } from "./record-fields";
 
 export default function Contact() {
-  const navigate = useNavigate();
-
-  // Captures the contact form data and redirects the user to the Home page.
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    const formData = new FormData(event.target);
-
-    const contactMessage = {
-      firstName: formData.get("firstName"),
-      lastName: formData.get("lastName"),
-      phone: formData.get("phone"),
-      email: formData.get("email"),
-      message: formData.get("message"),
-    };
-
-    console.log("Contact Form Submission:", contactMessage);
-
-    navigate("/");
-  }
-
+  const { user } = useSession();
   return (
     <main>
       <h2>Contact Me</h2>
-
-      <section>
+      <section className="panel">
         <h3>Contact Information</h3>
-
-        <p>
-          <strong>Name:</strong> Dylan Chibu Malala
-        </p>
-
-        <p>
-          <strong>Email:</strong> malala.dylan1998@gmail.com
-        </p>
-
-        <p>
-          <strong>Phone:</strong> 780-818-3190
-        </p>
-
-        <p>
-          <strong>Location:</strong> Edmonton, Alberta
-        </p>
+        <p><strong>Name:</strong> Dylan Chibu Malala</p>
+        <p><strong>Email:</strong> <a href="mailto:malala.dylan1998@gmail.com">malala.dylan1998@gmail.com</a></p>
+        <p><strong>Phone:</strong> 780-818-3190</p>
+        <p><strong>Location:</strong> Edmonton, Alberta</p>
       </section>
-
-      <hr />
-
       <section>
-        <h3>Send Me a Message</h3>
-
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="firstName">First Name:</label>
-            <br />
-            <input
-              type="text"
-              id="firstName"
-              name="firstName"
-              required
-            />
-          </div>
-
-          <br />
-
-          <div>
-            <label htmlFor="lastName">Last Name:</label>
-            <br />
-            <input
-              type="text"
-              id="lastName"
-              name="lastName"
-              required
-            />
-          </div>
-
-          <br />
-
-          <div>
-            <label htmlFor="phone">Contact Number:</label>
-            <br />
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              required
-            />
-          </div>
-
-          <br />
-
-          <div>
-            <label htmlFor="email">Email Address:</label>
-            <br />
-            <input
-              type="email"
-              id="email"
-              name="email"
-              required
-            />
-          </div>
-
-          <br />
-
-          <div>
-            <label htmlFor="message">Message:</label>
-            <br />
-            <textarea
-              id="message"
-              name="message"
-              rows="5"
-              cols="40"
-              required
-            ></textarea>
-          </div>
-
-          <br />
-
-          <button type="submit">Send Message</button>
-        </form>
+        <h3>Contact Records</h3>
+        <Records key={user?.id ?? "guest"} collection="contacts" label="Contact" fields={contactFields} privateRead
+          renderRecord={record => (
+            <>
+              <h3>{record.firstname} {record.lastname}</h3>
+              <p>{record.email}</p>
+              {record.phone && <p>{record.phone}</p>}
+              {record.message && <p className="record-description">{record.message}</p>}
+            </>
+          )} />
       </section>
     </main>
   );
