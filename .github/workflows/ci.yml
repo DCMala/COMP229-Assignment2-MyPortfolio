@@ -1,0 +1,62 @@
+name: Portfolio CI
+on:
+  push:
+    branches: [main, 'assignment4/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017/portfolio_e2e
+      TEST_MONGO_URI: mongodb://127.0.0.1:27017
+      HOST: 127.0.0.1
+      PORT: 3000
+      ADMIN_EMAIL: admin@example.test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm --prefix client ci
+      - run: mkdir -p evidence
+      - name: Generate disposable test secrets
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "ADMIN_PASSWORD=$(openssl rand -hex 20)" >> "$GITHUB_ENV"
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: npm run test:api | tee evidence/api.log
+      - run: npm run build
+      - run: node scripts/unit-report.js
+      - run: npm run seed:admin && npm run seed:portfolio
+      - name: Cypress browser tests and video
+        uses: cypress-io/github-action@v6
+        with:
+          install: false
+          start: npm start
+          wait-on: http://127.0.0.1:3000/healthz
+          browser: chrome
+          record: false
+        env:
+          CYPRESS_ADMIN_EMAIL: ${{ env.ADMIN_EMAIL }}
+          CYPRESS_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
+      - name: Keep genuine evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-test-evidence
+          path: evidence/
+          retention-days: 30
