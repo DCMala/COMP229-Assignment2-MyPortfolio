@@ -35,7 +35,7 @@
     "seed:portfolio": "node scripts/seed-portfolio.js",
     "test:unit": "npm --prefix client test",
     "test:api": "node --test test/api.test.js",
-    "test:e2e": "cypress run --browser chrome",
+    "test:e2e": "cypress run --browser electron",
     "test:mongo": "node scripts/test-mongo.js"
   },
   "name": "mern_skeleton",
